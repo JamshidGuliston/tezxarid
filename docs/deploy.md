@@ -85,6 +85,18 @@ Frontend boshqa domenda (masalan `tezxarid.uz`) turadigan bo'lsa, yuqoridagi `ro
 
 `X-Forwarded-Proto` majburiy: `SECURE_PROXY_SSL_HEADER` shunga tayanadi. Telegram Web (web.telegram.org) Mini App'ni iframe'da ochadi — SPA javoblariga `X-Frame-Options: DENY` qo'ymang (Django faqat `/api` va `/admin` uchun javob beradi, bu ularga ta'sir qilmaydi).
 
+## 3a. Apache (shared hosting, cPanel)
+
+Angular — bitta sahifali ilova: diskda faqat `index.html` bor, `/category/2` yoki `/order-admin` degan papka yo'q. Server har qanday manzilga `index.html` qaytarishi kerak, aks holda ichki sahifalarga to'g'ridan-to'g'ri kirganda **404 Not Found** chiqadi (bosh sahifa esa ishlayveradi).
+
+Buning uchun `frontend/public/.htaccess` fayli bor va u build paytida `dist/frontend/browser/.htaccess` bo'lib ko'chiriladi. Unda: mavjud fayllar o'zicha beriladi, qolgan hamma manzil `index.html` ga yo'naltiriladi; hashli fayllar uzoq keshlanadi, `index.html` keshlanmaydi; `X-Frame-Options` olib tashlanadi (Telegram Web iframe uchun).
+
+**Muhim:** `.htaccess` nuqta bilan boshlanadi, shuning uchun FTP/fayl menejeri va arxivlash dasturlari uni ko'pincha **yashirin fayl** deb tashlab ketadi. Yuklagandan keyin serverda shu fayl borligini albatta tekshiring (cPanel File Manager → Settings → *Show Hidden Files*).
+
+Agar hosting'da `mod_rewrite` o'chiq bo'lsa, xosting qo'llab-quvvatlashiga yozing yoki `.htaccess` oxiridagi `ErrorDocument 404 /index.html` qatori zaxira sifatida ishlaydi.
+
+Qaysi server ekanini bilish: 404 sahifasida "Additionally, a 404 Not Found error was encountered while trying to use an ErrorDocument" yozuvi — Apache; "nginx/1.x" yozuvi — nginx (u holda `.htaccess` ishlamaydi, yuqoridagi `try_files $uri $uri/ /index.html;` qatori kerak).
+
 ## 4. Deploy'dan keyingi tekshiruv
 
 1. `https://xorjin.toyxat.uz/api/cities/` — faol shaharlar ro'yxati.

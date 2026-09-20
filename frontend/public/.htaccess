@@ -1,0 +1,38 @@
+# Tezxarid frontend (Angular SPA) — Apache konfiguratsiyasi.
+# Bu fayl build paytida dist/frontend/browser ichiga ko'chiriladi.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Haqiqiy fayl yoki papka bo'lsa (JS, CSS, rasm) — o'zini bering.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Qolgan hamma manzil (/category/2, /order-admin, /orders, ...) Angular'ga tegishli:
+  # index.html qaytariladi, marshrutni brauzerdagi router hal qiladi.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Fayl nomida hash bor, shuning uchun uzoq kesh xavfsiz.
+  <FilesMatch "\.(js|css|woff2?|ttf|png|jpe?g|gif|svg|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # index.html hech qachon keshlanmasin, aks holda yangi build ko'rinmaydi.
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+
+  # Telegram Web Mini App'ni iframe'da ochadi: kadrga solishni taqiqlamang.
+  Header always unset X-Frame-Options
+</IfModule>
+
+# Kerak bo'lmagan fayllar tarqalmasin.
+<FilesMatch "\.(zip|map|log)$">
+  Require all denied
+</FilesMatch>
+
+ErrorDocument 404 /index.html
