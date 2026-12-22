@@ -9,14 +9,15 @@ import { CategoryCard } from '../../shared/ui/category-card/category-card';
   imports: [CategoryCard],
   template: `
     <div class="cats">
-      @for (c of categories(); track c.id) {
-        <tx-category-card [category]="c" />
+      @for (c of categories(); track c.id; let i = $index) {
+        <tx-category-card [category]="c" [index]="i" />
       }
     </div>
   `,
   styles: [`
-    .cats { display: grid; gap: 1rem; padding: 1rem; }
-    @media (min-width: 900px) { .cats { grid-template-columns: repeat(3, 1fr); } }
+    /* Square pictures: two per row on a phone, three on a desktop. */
+    .cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding: 1rem; }
+    @media (min-width: 900px) { .cats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
   `],
 })
 export class Home {
